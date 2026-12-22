@@ -44,7 +44,8 @@ async function findLayoutProblems(page: Page): Promise<string[]> {
       if (
         !/^(textarea|input)$/i.test(el.tagName) &&
         /(auto|scroll)/.test(style.overflowY) &&
-        el.scrollHeight > el.clientHeight + 2) {
+        el.scrollHeight > el.clientHeight + 2
+      ) {
         const horizontalOnly = el.scrollWidth > el.clientWidth && el.clientHeight < 140
         const small =
           vw > 500

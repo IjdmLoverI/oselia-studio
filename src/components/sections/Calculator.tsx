@@ -51,7 +51,7 @@ export function Calculator({ rates }: { rates: CalculatorRates }) {
             </button>
             <output
               htmlFor={`${id}-area`}
-              className="min-w-24 text-center sm:min-w-32 font-display text-4xl font-semibold tabular-nums"
+              className="min-w-24 text-center font-display text-4xl font-semibold tabular-nums sm:min-w-32"
             >
               {t('areaValue', { area })}
             </output>
