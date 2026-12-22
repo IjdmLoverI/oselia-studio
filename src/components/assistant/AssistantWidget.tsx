@@ -30,7 +30,6 @@ export function AssistantWidget({ greeting }: { greeting: string }) {
         <button
           ref={launcher}
           type="button"
-          aria-label={t('open')}
           aria-expanded={open}
           aria-controls="assistant-panel"
           tabIndex={open ? -1 : undefined}

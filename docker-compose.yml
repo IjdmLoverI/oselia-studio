@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: oselia
       POSTGRES_DB: oselia
     ports:
-      - '127.0.0.1:5434:5432'
+      - '127.0.0.1:${DB_PORT:-5434}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -16,5 +16,41 @@ services:
       timeout: 5s
       retries: 15
 
+  # The whole site: `docker compose up` builds it, loads the demo content and serves it.
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    environment:
+      DATABASE_URL: postgres://oselia:oselia@db:5432/oselia
+      # Demo values only. Change them before the site is reachable from the internet.
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:-demo-only-secret-change-me-before-public-hosting}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-demo@oselia.example}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-oselia-demo-2026}
+      DEMO_RETENTION_HOURS: ${DEMO_RETENTION_HOURS:-24}
+      # No keys needed. Without them the assistant answers that it is offline and leads are
+      # only saved in the admin.
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - media:/app/media
+    mem_limit: 1g
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
 volumes:
   pgdata:
+  media:

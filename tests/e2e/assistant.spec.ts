@@ -27,7 +27,7 @@ test('the assistant answers a suggested question', async ({ page }) => {
   const requests = await mockChat(page, answer)
   await page.goto('/uk')
 
-  await page.getByRole('button', { name: 'Запитати асистента' }).click()
+  await page.getByRole('button', { name: 'Асистент', exact: true }).click()
   const panel = page.getByRole('dialog', { name: 'Асистент Oselia' })
   await expect(panel).toBeVisible()
   await expect(panel.getByRole('textbox')).toBeFocused()
@@ -46,14 +46,14 @@ test('the conversation survives a reload and can be restarted', async ({ page })
   await mockChat(page, answer)
   await page.goto('/en')
 
-  await page.getByRole('button', { name: 'Ask the assistant' }).click()
+  await page.getByRole('button', { name: 'Assistant', exact: true }).click()
   const panel = page.getByRole('dialog', { name: 'Oselia assistant' })
   await panel.getByRole('textbox').fill('How long does a full renovation take?')
   await panel.getByRole('textbox').press('Enter')
   await expect(bubble(panel, reply)).toBeVisible()
 
   await page.reload()
-  await page.getByRole('button', { name: 'Ask the assistant' }).click()
+  await page.getByRole('button', { name: 'Assistant', exact: true }).click()
   await expect(bubble(panel, reply)).toBeVisible()
 
   await panel.getByRole('button', { name: 'Start a new chat' }).click()
@@ -70,7 +70,7 @@ test('a failed request can be retried', async ({ page }) => {
   )
   await page.goto('/uk')
 
-  await page.getByRole('button', { name: 'Запитати асистента' }).click()
+  await page.getByRole('button', { name: 'Асистент', exact: true }).click()
   const panel = page.getByRole('dialog', { name: 'Асистент Oselia' })
   await panel.getByRole('textbox').fill('Привіт')
   await panel.getByRole('button', { name: 'Надіслати' }).click()
@@ -84,7 +84,7 @@ test('a failed request can be retried', async ({ page }) => {
 
 test('Escape closes the assistant and returns focus to the launcher', async ({ page }) => {
   await page.goto('/uk')
-  const launcher = page.getByRole('button', { name: 'Запитати асистента' })
+  const launcher = page.getByRole('button', { name: 'Асистент', exact: true })
 
   await launcher.click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -100,7 +100,7 @@ test.describe('accessibility', () => {
   test('the open assistant has no WCAG A or AA violations', async ({ page }) => {
     await mockChat(page, answer)
     await page.goto('/uk')
-    await page.getByRole('button', { name: 'Запитати асистента' }).click()
+    await page.getByRole('button', { name: 'Асистент', exact: true }).click()
     await page.getByRole('button', { name: 'Хочу записатися на безкоштовний виїзд' }).click()
     await expect(bubble(page, reply)).toBeVisible()
 

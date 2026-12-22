@@ -2,27 +2,37 @@
 
 [![CI](https://github.com/IjdmLoverI/oselia-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/IjdmLoverI/oselia-studio/actions/workflows/ci.yml)
 
-A concept website for a renovation studio in Kyiv. It is an animated bilingual landing page
-with project pages, a price calculator, a lead form that arrives in Telegram and an AI
-assistant that books site visits from the site chat and Telegram. All content is edited in a
-Payload CMS admin.
+A bilingual (Ukrainian and English) website for a renovation studio: animated landing page,
+project pages, a price calculator, a lead form and an AI assistant that books site visits. All
+content is edited in a Payload CMS admin.
 
-**Live site:** [oselia-studio.vercel.app](https://oselia-studio.vercel.app). PageSpeed
-Insights on 15 October 2026 scored it 99 for performance on mobile and 98 on desktop, with
-accessibility at 100.
-
-> **The studio is fictional.** Its contacts and reviews are made up as well. The site is a
-> portfolio piece, so it asks search engines not to index it.
-
-> 🇺🇦 **Коротко українською.** Концепт-сайт студії ремонту: анімований лендинг українською
-> та англійською, сторінки проєктів, калькулятор вартості, заявки в Telegram і AI-асистент,
-> який у чаті на сайті та в Telegram відповідає на питання й записує на виїзд. Весь вміст
-> редагується в адмінці Payload CMS.
+> **This is a demo project.** I built it on my own as a portfolio piece, not for a client. The
+> studio, its contacts and its reviews are made up, and the site asks search engines not to
+> index it. Live version: [oselia-studio.vercel.app](https://oselia-studio.vercel.app).
 
 <p align="center">
   <img src="docs/media/tour.webp" width="880"
        alt="Scrolling the home page: the intro, the services and the sketch-to-photo section">
 </p>
+
+## Try it
+
+You only need Docker. No keys, no Node.js.
+
+```bash
+docker compose up
+```
+
+The first start builds the image and loads the demo content, so it takes a few minutes. When
+the log goes quiet, open:
+
+- the site: <http://localhost:3000> (it redirects to `/uk` or `/en`)
+- the admin: <http://localhost:3000/admin>, login `demo@oselia.example`, password
+  `oselia-demo-2026`
+
+The assistant needs a model key, so in the demo it answers that it is offline. Leads and
+bookings are saved in the admin; nothing is sent anywhere. Demo data older than 24 hours is
+deleted every hour. Use `docker compose down -v` to wipe everything.
 
 <p align="center">
   <img src="docs/media/mobile-hero.jpg" width="240" alt="The home page on a phone">
@@ -72,81 +82,31 @@ accessibility at 100.
 
 ## Stack
 
-| Area      | Choice                                                          |
-| --------- | --------------------------------------------------------------- |
-| Framework | Next.js 16 (App Router), React 19, TypeScript                   |
-| CMS       | Payload 3 with Postgres, Lexical rich text, Vercel Blob uploads |
-| i18n      | next-intl for the site, Payload localization for content        |
-| Styling   | Tailwind CSS 4                                                  |
-| Motion    | Motion for React, Lenis, CSS animations                         |
-| Forms     | Server actions, zod                                             |
-| AI        | AI SDK, Groq (default) or Google Gemini, Telegram Bot API       |
-| Testing   | Vitest, Playwright, axe-core                                    |
-| Tooling   | ESLint, Prettier, husky, lint-staged                            |
-| Hosting   | Vercel, Neon Postgres, Vercel Blob                              |
+| Area      | Choice                                                           |
+| --------- | ---------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript                    |
+| CMS       | Payload 3 with Postgres, Lexical rich text, Vercel Blob uploads  |
+| i18n      | next-intl for the site, Payload localization for content         |
+| Styling   | Tailwind CSS 4                                                   |
+| Motion    | Motion for React, Lenis, CSS animations                          |
+| Forms     | Server actions, zod                                              |
+| AI        | AI SDK, Groq (default) or Google Gemini, Telegram Bot API        |
+| Testing   | Vitest, Playwright (incl. a layout check at 10 widths), axe-core |
+| Tooling   | ESLint, Prettier, husky, lint-staged                             |
+| Hosting   | Vercel, Neon Postgres, Vercel Blob                               |
 
-## Quick start
+## Develop
 
 You need Node.js 22 or newer and Docker.
 
 ```bash
 npm install
-cp .env.example .env
-```
-
-Set `PAYLOAD_SECRET` in `.env` to a random string of at least 32 characters. Then start the
-database, apply the schema and load the demo content:
-
-```bash
-npm run db:up
-npm run migrate
-npm run seed
+cp .env.example .env   # set PAYLOAD_SECRET to a random string of 32+ characters
+npm run db:up && npm run migrate && npm run seed
 npm run dev
 ```
 
-The site opens at <http://localhost:3000> and the admin at <http://localhost:3000/admin>. The
-seed creates an admin when `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` are set. Without them,
-Payload asks you to create the first user when you open the admin.
-
-## Scripts
-
-| Script                     | What it does                                                                |
-| -------------------------- | --------------------------------------------------------------------------- |
-| `npm run dev`              | Development server                                                          |
-| `npm run build`            | Production build (needs the database)                                       |
-| `npm run start`            | Serves the production build                                                 |
-| `npm run lint`             | ESLint                                                                      |
-| `npm run typecheck`        | Generates route types, then runs `tsc`                                      |
-| `npm run format`           | Prettier, writing changes                                                   |
-| `npm test`                 | Unit tests                                                                  |
-| `npm run e2e`              | End-to-end tests against a production build on port 3100                    |
-| `npm run db:up`            | Starts Postgres in Docker on `127.0.0.1:5434`                               |
-| `npm run migrate`          | Applies database migrations                                                 |
-| `npm run migrate:create`   | Creates a migration after a schema change                                   |
-| `npm run seed`             | Loads or refreshes the demo content                                         |
-| `npm run generate:types`   | Regenerates `src/payload-types.ts`                                          |
-| `npm run materials`        | Re-renders the material textures used in the hero                           |
-| `npm run telegram:webhook` | Points the Telegram bot at the site's webhook                               |
-| `npm run telegram:poll`    | Forwards bot messages to the local server, for testing without a public URL |
-
-## Project structure
-
-```
-src/
-  app/(frontend)/[locale]/   pages: home, projects/[slug], credits, Open Graph image
-  app/(payload)/             admin panel and REST/GraphQL API generated by Payload
-  app/api/assistant/         chat stream and Telegram webhook
-  collections/, globals/     content model
-  components/                layout, sections, motion, ui, assistant
-  actions/                   lead form server action
-  lib/                       content queries, pricing, validation, Telegram, SEO helpers
-  lib/assistant/             prompt, tools, slots, limits and the reply loop
-  i18n/                      routing and message loading
-  migrations/                database migrations
-messages/                    interface text in uk and en
-scripts/                     seed data, texture rendering, Telegram webhook setup
-tests/                       unit and end-to-end tests
-```
+The site runs at <http://localhost:3000>. More in [docs/development.md](docs/development.md).
 
 ## Documentation
 
@@ -155,6 +115,7 @@ tests/                       unit and end-to-end tests
 - [Content model](docs/content-model.md): collections, globals and access rules.
 - [Development](docs/development.md): local setup, tests and conventions.
 - [Deployment](docs/deployment.md): Vercel, Neon, Vercel Blob, Telegram and the model key.
+- [Demo hosting](docs/demo-hosting.md): running the Docker demo on a small server.
 - [Decisions](docs/decisions.md): why the main pieces were chosen.
 - [Credits](docs/credits.md): photos, fonts and icons.
 
