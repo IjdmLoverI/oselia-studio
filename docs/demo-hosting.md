@@ -22,15 +22,15 @@ live in the `media` volume, the database in `pgdata`.
 
 Set these in a `.env` file next to `docker-compose.yml`.
 
-| Variable               | Default                  | Notes                                                       |
-| ---------------------- | ------------------------ | ----------------------------------------------------------- |
-| `PAYLOAD_SECRET`       | demo value               | **Change it.** 32+ characters.                              |
-| `SEED_ADMIN_EMAIL`     | `demo@oselia.example`    | Admin created on first start.                               |
-| `SEED_ADMIN_PASSWORD`  | `oselia-demo-2026`       | **Change it** on a public server, or the admin is open.     |
-| `DEMO_RETENTION_HOURS` | `24`                     | Leads, bookings and chats older than this are deleted hourly. `0` keeps them. |
-| `APP_PORT`, `DB_PORT`  | `3000`, `5434`           | Host ports.                                                 |
-| `GROQ_API_KEY`         | empty                    | Without it the assistant says it is offline. No model calls, no cost. |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty  | Without them leads are only saved in the admin.            |
+| Variable                                 | Default               | Notes                                                                         |
+| ---------------------------------------- | --------------------- | ----------------------------------------------------------------------------- |
+| `PAYLOAD_SECRET`                         | demo value            | **Change it.** 32+ characters.                                                |
+| `SEED_ADMIN_EMAIL`                       | `demo@oselia.example` | Admin created on first start.                                                 |
+| `SEED_ADMIN_PASSWORD`                    | `oselia-demo-2026`    | **Change it** on a public server, or the admin is open.                       |
+| `DEMO_RETENTION_HOURS`                   | `24`                  | Leads, bookings and chats older than this are deleted hourly. `0` keeps them. |
+| `APP_PORT`, `DB_PORT`                    | `3000`, `5434`        | Host ports.                                                                   |
+| `GROQ_API_KEY`                           | empty                 | Without it the assistant says it is offline. No model calls, no cost.         |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty                 | Without them leads are only saved in the admin.                               |
 
 `NEXT_PUBLIC_SITE_URL` is set at build time (`--build-arg NEXT_PUBLIC_SITE_URL=https://your.host`).
 
