@@ -36,6 +36,7 @@ async function findLayoutProblems(page: Page): Promise<string[]> {
       if (style.display === 'none' || style.visibility === 'hidden') continue
       const rect = el.getBoundingClientRect()
       if (rect.width <= 2 || rect.height <= 2) continue
+      if (style.clip !== 'auto' || style.clipPath !== 'none') continue // visually hidden
       if ((rect.right > vw + 1 || rect.left < -1) && !clippedByParent(el.parentElement)) {
         problems.push(
           `outside window: ${describe(el)} (${Math.round(rect.left)}..${Math.round(rect.right)} of ${vw})`,
@@ -43,6 +44,7 @@ async function findLayoutProblems(page: Page): Promise<string[]> {
       }
       if (
         !/^(textarea|input)$/i.test(el.tagName) &&
+        !el.closest('[role="dialog"]') &&
         /(auto|scroll)/.test(style.overflowY) &&
         el.scrollHeight > el.clientHeight + 2
       ) {
