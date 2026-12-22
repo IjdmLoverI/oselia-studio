@@ -62,6 +62,7 @@ async function seedMedia(payload: Payload) {
         locale: 'uk',
         data: { alt: image.alt.uk, credit },
         filePath,
+        overwriteExistingFiles: true,
         context: seedContext(),
       }))
 

@@ -2,27 +2,37 @@
 
 [![CI](https://github.com/IjdmLoverI/oselia-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/IjdmLoverI/oselia-studio/actions/workflows/ci.yml)
 
-A concept website for a renovation studio in Kyiv. It is an animated bilingual landing page
-with project pages, a price calculator, a lead form that arrives in Telegram and an AI
-assistant that books site visits from the site chat and Telegram. All content is edited in a
-Payload CMS admin.
+A bilingual (Ukrainian and English) website for a renovation studio: animated landing page,
+project pages, a price calculator, a lead form and an AI assistant that books site visits. All
+content is edited in a Payload CMS admin.
 
-**Live site:** [oselia-studio.vercel.app](https://oselia-studio.vercel.app). PageSpeed
-Insights on 15 October 2026 scored it 99 for performance on mobile and 98 on desktop, with
-accessibility at 100.
-
-> **The studio is fictional.** Its contacts and reviews are made up as well. The site is a
-> portfolio piece, so it asks search engines not to index it.
-
-> 🇺🇦 **Коротко українською.** Концепт-сайт студії ремонту: анімований лендинг українською
-> та англійською, сторінки проєктів, калькулятор вартості, заявки в Telegram і AI-асистент,
-> який у чаті на сайті та в Telegram відповідає на питання й записує на виїзд. Весь вміст
-> редагується в адмінці Payload CMS.
+> **This is a demo project.** I built it on my own as a portfolio piece, not for a client. The
+> studio, its contacts and its reviews are made up, and the site asks search engines not to
+> index it. Live version: [oselia-studio.vercel.app](https://oselia-studio.vercel.app).
 
 <p align="center">
   <img src="docs/media/tour.webp" width="880"
        alt="Scrolling the home page: the intro, the services and the sketch-to-photo section">
 </p>
+
+## Try it
+
+You only need Docker. No keys, no Node.js.
+
+```bash
+docker compose up
+```
+
+The first start builds the image and loads the demo content, so it takes a few minutes. When
+the log goes quiet, open:
+
+- the site: <http://localhost:3000> (it redirects to `/uk` or `/en`)
+- the admin: <http://localhost:3000/admin>, login `demo@oselia.example`, password
+  `oselia-demo-2026`
+
+The assistant needs a model key, so in the demo it answers that it is offline. Leads and
+bookings are saved in the admin; nothing is sent anywhere. Demo data older than 24 hours is
+deleted every hour. Use `docker compose down -v` to wipe everything.
 
 <p align="center">
   <img src="docs/media/mobile-hero.jpg" width="240" alt="The home page on a phone">
@@ -81,32 +91,22 @@ accessibility at 100.
 | Motion    | Motion for React, Lenis, CSS animations                         |
 | Forms     | Server actions, zod                                             |
 | AI        | AI SDK, Groq (default) or Google Gemini, Telegram Bot API       |
-| Testing   | Vitest, Playwright, axe-core                                    |
+| Testing   | Vitest, Playwright (incl. a layout check at 10 widths), axe-core |
 | Tooling   | ESLint, Prettier, husky, lint-staged                            |
 | Hosting   | Vercel, Neon Postgres, Vercel Blob                              |
 
-## Quick start
+## Develop
 
 You need Node.js 22 or newer and Docker.
 
 ```bash
 npm install
-cp .env.example .env
-```
-
-Set `PAYLOAD_SECRET` in `.env` to a random string of at least 32 characters. Then start the
-database, apply the schema and load the demo content:
-
-```bash
-npm run db:up
-npm run migrate
-npm run seed
+cp .env.example .env   # set PAYLOAD_SECRET to a random string of 32+ characters
+npm run db:up && npm run migrate && npm run seed
 npm run dev
 ```
 
-The site opens at <http://localhost:3000> and the admin at <http://localhost:3000/admin>. The
-seed creates an admin when `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` are set. Without them,
-Payload asks you to create the first user when you open the admin.
+The site runs at <http://localhost:3000>. More in [docs/development.md](docs/development.md).
 
 ## Scripts
 
@@ -155,6 +155,7 @@ tests/                       unit and end-to-end tests
 - [Content model](docs/content-model.md): collections, globals and access rules.
 - [Development](docs/development.md): local setup, tests and conventions.
 - [Deployment](docs/deployment.md): Vercel, Neon, Vercel Blob, Telegram and the model key.
+- [Demo hosting](docs/demo-hosting.md): running the Docker demo on a small server.
 - [Decisions](docs/decisions.md): why the main pieces were chosen.
 - [Credits](docs/credits.md): photos, fonts and icons.
 

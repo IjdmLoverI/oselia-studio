@@ -24,6 +24,7 @@
     "telegram:webhook": "tsx --env-file-if-exists=.env scripts/telegram-webhook.ts",
     "telegram:poll": "tsx --env-file-if-exists=.env scripts/telegram-poll.ts",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
+    "purge-demo": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/purge-demo-data.ts",
     "db:up": "docker compose up -d --wait db",
     "prepare": "husky"
   },

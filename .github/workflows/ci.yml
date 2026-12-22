@@ -28,6 +28,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
 
   e2e:
     name: Build and end-to-end tests
@@ -72,3 +74,42 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  docker:
+    name: Image build and docker compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the demo exactly as the README says
+        run: |
+          docker compose up > compose.log 2>&1 &
+          timeout 900 sh -c 'until curl -fsS http://127.0.0.1:3000/healthz; do sleep 5; done' \
+            || { tail -n 80 compose.log; exit 1; }
+      - name: Check the site over HTTP
+        run: |
+          set -eu
+          curl -fsS http://127.0.0.1:3000/uk | grep -q 'Ремонт'
+          curl -fsS http://127.0.0.1:3000/en | grep -q 'Renovation'
+          curl -fsS -o /dev/null http://127.0.0.1:3000/admin/login
+          curl -fsS http://127.0.0.1:3000/sitemap.xml | grep -q '/projects/'
+          img="$(curl -fsS http://127.0.0.1:3000/en | grep -o '/api/media/file/[A-Za-z0-9._-]*' | head -n 1)"
+          curl -fsS -o /dev/null "http://127.0.0.1:3000$img"
+          # The assistant must answer without any model key.
+          curl -fsS -X POST http://127.0.0.1:3000/api/assistant/chat \
+            -H 'Content-Type: application/json' \
+            -d '{"conversationId":"7b0c1e0a-0f55-4c1a-9a53-2f1d7f6a9c11","locale":"en","message":"How much does a repair cost?"}' \
+            | grep -qi 'offline'
+          # The seeded admin can sign in.
+          curl -fsS -X POST http://127.0.0.1:3000/api/users/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"demo@oselia.example","password":"oselia-demo-2026"}' | grep -q '"token"'
+      - name: Image size and memory
+        if: always()
+        run: |
+          docker images --format '{{.Repository}} {{.Size}}' | grep -i app || true
+          docker stats --no-stream --format '{{.Name}} {{.MemUsage}}'
+      - name: Stop
+        if: always()
+        run: docker compose down -v
