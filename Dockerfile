@@ -21,7 +21,7 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NODE_OPTIONS=--max-old-space-size=2048
 RUN chown -R node:node /app && mkdir -p /app/media && chown node:node /app/media
 USER node
-RUN sh docker/build-with-db.sh
+RUN sh docker/build-with-db.sh && rm -rf .next/cache && npm prune --omit=dev --ignore-scripts
 
 # Stage 3: run. Non-root, production mode.
 FROM node:22-bookworm-slim AS run
