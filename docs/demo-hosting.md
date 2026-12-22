@@ -14,9 +14,10 @@ HTTPS in front of it. `/healthz` returns `200` when the site can reach the datab
 
 ## Memory and disk
 
-The site container is capped at 1 GB in `docker-compose.yml`. The image is built once; the
-build itself needs about 2.5 GB of free memory. Postgres needs about 100 MB. Uploaded images
-live in the `media` volume, the database in `pgdata`.
+The site container is capped at 1 GB in `docker-compose.yml`. Measured on a GitHub runner with the
+demo content loaded and no traffic: the site used about 190 MB and Postgres about 46 MB. The
+image is 1.7 GB on disk. The build needs about 2.5 GB of free memory. Uploaded images live in
+the `media` volume, the database in `pgdata`.
 
 ## Settings
 
