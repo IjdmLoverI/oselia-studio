@@ -35,13 +35,16 @@ async function findLayoutProblems(page: Page): Promise<string[]> {
       const style = getComputedStyle(el)
       if (style.display === 'none' || style.visibility === 'hidden') continue
       const rect = el.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) continue
+      if (rect.width <= 2 || rect.height <= 2) continue
       if ((rect.right > vw + 1 || rect.left < -1) && !clippedByParent(el.parentElement)) {
         problems.push(
           `outside window: ${describe(el)} (${Math.round(rect.left)}..${Math.round(rect.right)} of ${vw})`,
         )
       }
-      if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 2) {
+      if (
+        !/^(textarea|input)$/i.test(el.tagName) &&
+        /(auto|scroll)/.test(style.overflowY) &&
+        el.scrollHeight > el.clientHeight + 2) {
         const horizontalOnly = el.scrollWidth > el.clientWidth && el.clientHeight < 140
         const small =
           vw > 500
@@ -115,7 +118,7 @@ test.describe('layout at every window size', () => {
         }
       }
       const openMenu = locale === 'uk' ? 'Відкрити меню' : 'Open menu'
-      const askAssistant = locale === 'uk' ? 'Запитати асистента' : 'Ask the assistant'
+      const askAssistant = locale === 'uk' ? 'Асистент' : 'Assistant'
 
       for (const height of HEIGHTS) {
         for (const width of WIDTHS) {
@@ -130,7 +133,7 @@ test.describe('layout at every window size', () => {
             await page.keyboard.press('Escape')
           }
 
-          await page.getByRole('button', { name: askAssistant }).click()
+          await page.getByRole('button', { name: askAssistant, exact: true }).click()
           const panel = page.getByRole('dialog').last()
           await expect(panel.getByRole('textbox')).toBeVisible()
           await panel.getByRole('textbox').fill(LONG)

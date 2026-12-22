@@ -34,13 +34,13 @@ export function Calculator({ rates }: { rates: CalculatorRates }) {
     )
 
   return (
-    <div className="mt-12 grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-8">
+    <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-8">
       <div className="space-y-10 rounded-card bg-white p-6 shadow-card sm:p-8">
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-sm font-semibold tracking-wide text-muted uppercase">
             {t('area')}
           </legend>
-          <div className="mt-4 flex items-center gap-4">
+          <div className="mt-4 flex items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={() => setArea((value) => clampArea(value - 5))}
@@ -51,7 +51,7 @@ export function Calculator({ rates }: { rates: CalculatorRates }) {
             </button>
             <output
               htmlFor={`${id}-area`}
-              className="min-w-32 text-center font-display text-4xl font-semibold tabular-nums"
+              className="min-w-24 text-center sm:min-w-32 font-display text-4xl font-semibold tabular-nums"
             >
               {t('areaValue', { area })}
             </output>
@@ -81,7 +81,7 @@ export function Calculator({ rates }: { rates: CalculatorRates }) {
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-sm font-semibold tracking-wide text-muted uppercase">
             {t('type')}
           </legend>
@@ -115,7 +115,7 @@ export function Calculator({ rates }: { rates: CalculatorRates }) {
         </fieldset>
 
         {rates.extras.length > 0 && (
-          <fieldset>
+          <fieldset className="min-w-0">
             <legend className="text-sm font-semibold tracking-wide text-muted uppercase">
               {t('extras')}
             </legend>

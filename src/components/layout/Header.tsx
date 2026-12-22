@@ -61,7 +61,7 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <LocaleSwitcher className="hidden sm:flex" />
-          <SectionLink section="pricing" className={cn(buttonStyles(), 'hidden md:inline-flex')}>
+          <SectionLink section="pricing" className={cn(buttonStyles(), 'hidden md:inline-flex lg:hidden xl:inline-flex')}>
             {t('nav.cta')}
           </SectionLink>
           <MobileMenu />

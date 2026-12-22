@@ -8,7 +8,7 @@ export function Logo({ className }: { className?: string }) {
         <path d="M11 30v-9a5 5 0 0 1 10 0v9h-10Z" className="fill-sand-50" />
       </svg>
       <span className="font-display text-lg leading-none font-semibold tracking-tight">
-        Oselia
+        Oselia{' '}
         <span className="ml-1.5 align-top text-[0.6rem] font-medium tracking-[0.2em] uppercase opacity-70">
           Studio
         </span>
