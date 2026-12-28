@@ -6,14 +6,21 @@ import { getPayload } from 'payload'
 
 import { env } from '@/env'
 import { clientIp, hashClient } from '@/lib/client'
-import { leadFieldErrors, leadSchema, readLeadForm, type LeadField } from '@/lib/lead'
+import {
+  leadFieldErrors,
+  leadSchema,
+  readLeadForm,
+  typedLeadValues,
+  type LeadField,
+  type LeadValues,
+} from '@/lib/lead'
 import { formatLeadMessage, sendToTelegram } from '@/lib/telegram'
 
 export type LeadState =
   | { status: 'idle' }
   | { status: 'success' }
-  | { status: 'invalid'; fields: Partial<Record<LeadField, true>> }
-  | { status: 'error'; reason: 'tooFast' | 'rateLimited' | 'server' }
+  | { status: 'invalid'; fields: Partial<Record<LeadField, true>>; values: LeadValues }
+  | { status: 'error'; reason: 'tooFast' | 'rateLimited' | 'server'; values: LeadValues }
 
 const MIN_FILL_TIME = 3000
 const RATE_WINDOW = 10 * 60 * 1000
@@ -22,16 +29,17 @@ const RATE_LIMIT = 3
 export async function submitLead(_previous: LeadState, formData: FormData): Promise<LeadState> {
   if (formData.get('company')) return { status: 'success' }
 
+  const values = typedLeadValues(formData)
   const fillTime = Number(formData.get('fillTime'))
   if (!(fillTime >= MIN_FILL_TIME)) {
-    return { status: 'error', reason: 'tooFast' }
+    return { status: 'error', reason: 'tooFast', values }
   }
 
   const parsed = leadSchema.safeParse(readLeadForm(formData))
-  if (!parsed.success) return { status: 'invalid', fields: leadFieldErrors(parsed.error) }
+  if (!parsed.success) return { status: 'invalid', fields: leadFieldErrors(parsed.error), values }
   const lead = parsed.data
 
-  const ipHash = hashClient(clientIp(await headers()), env.PAYLOAD_SECRET)
+  const ipHash = hashClient(clientIp(await headers(), env.TRUSTED_PROXIES), env.PAYLOAD_SECRET)
 
   try {
     const payload = await getPayload({ config })
@@ -44,7 +52,7 @@ export async function submitLead(_previous: LeadState, formData: FormData): Prom
         ],
       },
     })
-    if (recent.totalDocs >= RATE_LIMIT) return { status: 'error', reason: 'rateLimited' }
+    if (recent.totalDocs >= RATE_LIMIT) return { status: 'error', reason: 'rateLimited', values }
 
     await payload.create({
       collection: 'leads',
@@ -52,7 +60,7 @@ export async function submitLead(_previous: LeadState, formData: FormData): Prom
     })
   } catch (error) {
     console.error('Could not save the lead', error)
-    return { status: 'error', reason: 'server' }
+    return { status: 'error', reason: 'server', values }
   }
 
   try {

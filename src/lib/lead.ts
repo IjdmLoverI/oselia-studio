@@ -54,6 +54,22 @@ export function readLeadForm(formData: FormData) {
   }
 }
 
+export type LeadValues = { name: string; phone: string; message: string; consent: boolean }
+
+/** What the visitor typed, to fill the form again: React clears it after every submit. */
+export function typedLeadValues(formData: FormData): LeadValues {
+  const text = (name: string) => {
+    const value = formData.get(name)
+    return typeof value === 'string' ? value : ''
+  }
+  return {
+    name: text('name'),
+    phone: text('phone'),
+    message: text('message'),
+    consent: formData.get('consent') === 'on',
+  }
+}
+
 export function leadFieldErrors(error: z.ZodError) {
   const errors: Partial<Record<LeadField, true>> = {}
   for (const issue of error.issues) {

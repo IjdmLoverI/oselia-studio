@@ -54,6 +54,7 @@ export function ContactForm() {
 
   const shown = state === dismissed ? initialState : state
   const invalid = shown.status === 'invalid' ? shown.fields : {}
+  const typed = shown.status === 'invalid' || shown.status === 'error' ? shown.values : undefined
   const errorMessage = shown.status === 'error' ? t(`errors.${shown.reason}`) : null
 
   const submit = (formData: FormData) => {
@@ -126,6 +127,7 @@ export function ContactForm() {
                 <input
                   id={`${id}-name`}
                   name="name"
+                  defaultValue={typed?.name}
                   required
                   autoComplete="name"
                   placeholder={t('namePlaceholder')}
@@ -142,6 +144,7 @@ export function ContactForm() {
                 <input
                   id={`${id}-phone`}
                   name="phone"
+                  defaultValue={typed?.phone}
                   type="tel"
                   required
                   autoComplete="tel"
@@ -158,6 +161,7 @@ export function ContactForm() {
               <textarea
                 id={`${id}-message`}
                 name="message"
+                defaultValue={typed?.message}
                 rows={4}
                 maxLength={2000}
                 placeholder={t('messagePlaceholder')}
@@ -204,6 +208,7 @@ export function ContactForm() {
                 <input
                   type="checkbox"
                   name="consent"
+                  defaultChecked={typed?.consent}
                   required
                   aria-invalid={invalid.consent}
                   className="mt-0.5 size-5 shrink-0 accent-accent-600"

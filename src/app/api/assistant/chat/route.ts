@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     externalId: conversationId,
     locale,
     text: message.text,
-    ipHash: hashClient(clientIp(request.headers), env.PAYLOAD_SECRET),
+    ipHash: hashClient(clientIp(request.headers, env.TRUSTED_PROXIES), env.PAYLOAD_SECRET),
   })
   const encoder = new TextEncoder()
 
