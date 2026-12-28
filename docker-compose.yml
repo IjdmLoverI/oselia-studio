@@ -18,7 +18,10 @@ services:
 
   # The whole site: `docker compose up` builds it, loads the demo content and serves it.
   app:
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     restart: unless-stopped
     depends_on:
       db:
@@ -27,10 +30,12 @@ services:
       - '127.0.0.1:${APP_PORT:-3000}:3000'
     environment:
       DATABASE_URL: postgres://oselia:oselia@db:5432/oselia
-      # Demo values only. Change them before the site is reachable from the internet.
+      # Demo values only. The site refuses to start with them on any address but localhost.
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-demo-only-secret-change-me-before-public-hosting}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-demo@oselia.example}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-oselia-demo-2026}
+      # Proxies in front of the site that append to X-Forwarded-For.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-1}
       DEMO_RETENTION_HOURS: ${DEMO_RETENTION_HOURS:-24}
       # No keys needed. Without them the assistant answers that it is offline and leads are
       # only saved in the admin.

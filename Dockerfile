@@ -25,6 +25,8 @@ RUN sh docker/build-with-db.sh && rm -rf .next/cache && npm prune --omit=dev --i
 
 # Stage 3: run. Non-root, production mode.
 FROM node:22-bookworm-slim AS run
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /app /app
