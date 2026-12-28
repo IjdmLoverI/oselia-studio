@@ -2,40 +2,26 @@ import 'server-only'
 
 import { APICallError, stepCountIs, streamText } from 'ai'
 
-import type { Locale } from '@/i18n/routing'
-
-import {
-  CLIENT_WINDOW_MS,
-  countUserMessages,
-  limitReached,
-  recentHistory,
-  type StoredMessage,
-} from './guard'
+import { recentHistory } from './guard'
 import { assistantModel } from './model'
 import { buildInstructions } from './prompt'
 import { cannedReply } from './replies'
-import { fromStudioTime, toStudioTime } from './slots'
 import {
   activeBooking,
-  appendTurn,
   createBooking,
   loadKnowledge,
   loadSettings,
-  openConversation,
   readPending,
-  recentConversations,
+  saveReply,
+  startTurn,
   takenVisits,
   writePending,
-  type ConversationKey,
+  type Turn,
 } from './store'
 import { createTools, describeSlot } from './tools'
 
-export type Turn = ConversationKey & { locale: Locale; text: string; ipHash?: string }
-
 const MAX_STEPS = 5
 const MAX_OUTPUT_TOKENS = 700
-
-const startOfStudioDay = (now: Date) => fromStudioTime(`${toStudioTime(now).slice(0, 10)}T00:00`)!
 
 const isRateLimit = (error: unknown) => APICallError.isInstance(error) && error.statusCode === 429
 
@@ -50,33 +36,16 @@ export async function* reply(turn: Turn): AsyncGenerator<string> {
   }
 
   const now = new Date()
-  const [site, own] = await Promise.all([
-    recentConversations(startOfStudioDay(now)),
-    recentConversations(new Date(now.getTime() - CLIENT_WINDOW_MS), turn),
-  ])
-  const limit = limitReached(
-    {
-      site: countUserMessages(site, startOfStudioDay(now)),
-      client: countUserMessages(own, new Date(now.getTime() - CLIENT_WINDOW_MS)),
-    },
-    settings.limits,
-  )
-  if (limit) {
-    yield cannedReply(limit === 'site' ? 'busy' : 'slowDown', turn.locale, phone)
+  const started = await startTurn(turn, { now, limits: settings.limits })
+  if ('limit' in started) {
+    yield cannedReply(started.limit === 'site' ? 'busy' : 'slowDown', turn.locale, phone)
     return
   }
-
-  const conversation = await openConversation(turn, {
-    locale: turn.locale,
-    title: turn.text,
-    ipHash: turn.ipHash,
-  })
-  const history = (conversation.messages ?? []) as StoredMessage[]
-  const userMessage: StoredMessage = { role: 'user', text: turn.text, at: now.toISOString() }
+  const { conversationId, history } = started
 
   const [booked, pending] = await Promise.all([
-    activeBooking(conversation.id),
-    readPending(conversation.id),
+    activeBooking(conversationId),
+    readPending(conversationId),
   ])
   const state = {
     booked: booked ? describeSlot(booked, turn.locale) : undefined,
@@ -87,17 +56,17 @@ export async function* reply(turn: Turn): AsyncGenerator<string> {
 
   const tools = createTools({
     locale: turn.locale,
-    turn: userMessage.at,
+    turn: now.toISOString(),
     now: () => new Date(),
     rates,
     schedule: settings.schedule,
     takenVisits: () => takenVisits(new Date(Date.now() - settings.schedule.slotMinutes * 60_000)),
-    existingBooking: () => activeBooking(conversation.id),
-    pendingBooking: () => readPending(conversation.id),
-    savePending: (next) => writePending(conversation.id, next),
+    existingBooking: () => activeBooking(conversationId),
+    pendingBooking: () => readPending(conversationId),
+    savePending: (next) => writePending(conversationId, next),
     createBooking: (request) =>
       createBooking(request, {
-        conversationId: conversation.id,
+        conversationId,
         channel: turn.channel,
         locale: turn.locale,
       }),
@@ -147,12 +116,8 @@ export async function* reply(turn: Turn): AsyncGenerator<string> {
       () => 0,
     )
   } finally {
-    await appendTurn(conversation.id, {
-      messages: [
-        userMessage,
-        { role: 'assistant', text: answer.trim() || '…', at: new Date().toISOString() },
-      ],
-      tokens,
-    }).catch((error) => console.error('Could not save the conversation', error))
+    await saveReply(conversationId, { text: answer.trim() || '…', tokens }).catch((error) =>
+      console.error('Could not save the conversation', error),
+    )
   }
 }

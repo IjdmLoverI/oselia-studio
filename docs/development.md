@@ -151,6 +151,7 @@ the admin, or with SQL, when you no longer want them.
 | `npm run typecheck`        | Generates route types, then runs `tsc`                                      |
 | `npm run format`           | Prettier, writing changes                                                   |
 | `npm test`                 | Unit tests                                                                  |
+| `npm run test:db`          | Tests that need a migrated Postgres (chat limits, saved messages, bookings) |
 | `npm run e2e`              | End-to-end tests against a production build on port 3100                    |
 | `npm run db:up`            | Starts Postgres in Docker on `127.0.0.1:5434`                               |
 | `npm run migrate`          | Applies database migrations                                                 |
