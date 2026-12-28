@@ -23,17 +23,22 @@ the `media` volume, the database in `pgdata`.
 
 Set these in a `.env` file next to `docker-compose.yml`.
 
-| Variable                                 | Default               | Notes                                                                         |
-| ---------------------------------------- | --------------------- | ----------------------------------------------------------------------------- |
-| `PAYLOAD_SECRET`                         | demo value            | **Change it.** 32+ characters.                                                |
-| `SEED_ADMIN_EMAIL`                       | `demo@oselia.example` | Admin created on first start.                                                 |
-| `SEED_ADMIN_PASSWORD`                    | `oselia-demo-2026`    | **Change it** on a public server, or the admin is open.                       |
-| `DEMO_RETENTION_HOURS`                   | `24`                  | Leads, bookings and chats older than this are deleted hourly. `0` keeps them. |
-| `APP_PORT`, `DB_PORT`                    | `3000`, `5434`        | Host ports.                                                                   |
-| `GROQ_API_KEY`                           | empty                 | Without it the assistant says it is offline. No model calls, no cost.         |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty                 | Without them leads are only saved in the admin.                               |
+| Variable                                 | Default               | Notes                                                                              |
+| ---------------------------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                   | localhost             | Public address, `https://your.host`. Used by the build, so rebuild after a change. |
+| `PAYLOAD_SECRET`                         | demo value            | **Change it.** 32+ characters.                                                     |
+| `SEED_ADMIN_EMAIL`                       | `demo@oselia.example` | Admin created on first start.                                                      |
+| `SEED_ADMIN_PASSWORD`                    | `oselia-demo-2026`    | **Change it.** It is used only when the admin account does not exist yet.          |
+| `DEMO_RETENTION_HOURS`                   | `24`                  | Leads, bookings and chats older than this are deleted hourly. `0` keeps them.      |
+| `TRUSTED_PROXIES`                        | `1`                   | Proxies in front of the site that append to `X-Forwarded-For`.                     |
+| `APP_PORT`, `DB_PORT`                    | `3000`, `5434`        | Host ports.                                                                        |
+| `GROQ_API_KEY`                           | empty                 | Without it the assistant says it is offline. No model calls, no cost.              |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty                 | Without them leads are only saved in the admin.                                    |
 
-`NEXT_PUBLIC_SITE_URL` is set at build time (`--build-arg NEXT_PUBLIC_SITE_URL=https://your.host`).
+With a public `NEXT_PUBLIC_SITE_URL` the site refuses to start while the secret or the admin
+password still has its demo value. If the demo already ran on this machine, its database has an
+admin with the demo password: change that password in the admin, or remove the volumes with
+`docker compose down -v` first.
 
 ## Limits for strangers
 

@@ -127,10 +127,11 @@ the chat button does not appear and the bot answers with a note pointing to the 
 
 ## Rate limiting behind a proxy
 
-The form limits requests per client IP, read from the first entry of `x-forwarded-for`. Vercel
-sets that header itself and overwrites whatever the client sent. If the app is ever hosted
-behind another proxy, make sure that proxy does the same. Otherwise the limit can be
-sidestepped.
+The form and the chat limit requests per client IP, read from the first entry of
+`x-forwarded-for`. Vercel sets that header itself and overwrites whatever the client sent.
+Nginx, Caddy and most other proxies append to it instead, so behind them set `TRUSTED_PROXIES`
+to the number of proxies in front of the app. The address is then counted from the end of the
+header, where a visitor cannot write.
 
 ## Checks after a deploy
 

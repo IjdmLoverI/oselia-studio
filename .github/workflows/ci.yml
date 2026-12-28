@@ -65,6 +65,7 @@ jobs:
       - run: npm ci
       - run: npm run migrate
       - run: npm run seed
+      - run: npm run test:db
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
@@ -112,6 +113,11 @@ jobs:
           curl -fsS -X POST http://127.0.0.1:3000/api/users/login \
             -H 'Content-Type: application/json' \
             -d '{"email":"demo@oselia.example","password":"oselia-demo-2026"}' | grep -q '"token"'
+      - name: The demo values are refused on a public address
+        run: |
+          if docker compose run --rm --no-deps -e NEXT_PUBLIC_SITE_URL=https://demo.example.com \
+            app > refused.log 2>&1; then cat refused.log; exit 1; fi
+          grep -q 'Refusing to start' refused.log
       - name: Image size and memory
         if: always()
         run: |

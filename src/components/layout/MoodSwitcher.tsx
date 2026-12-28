@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useSyncExternalStore, type CSSProperties } from 'react'
+import { useId, useSyncExternalStore, type CSSProperties } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -32,6 +32,7 @@ function applyMood(mood: Mood) {
 
 export function MoodSwitcher() {
   const t = useTranslations('mood')
+  const name = useId()
   const current = useSyncExternalStore(subscribe, readMood, () => 'terracotta')
 
   const select = (mood: Mood) => {
@@ -52,21 +53,25 @@ export function MoodSwitcher() {
       style={{ '--d': '900ms' } as CSSProperties}
     >
       {moods.map((mood) => (
-        <button
+        <label
           key={mood.key}
-          type="button"
-          role="radio"
-          aria-checked={current === mood.key}
-          aria-label={t(mood.key)}
           title={t(mood.key)}
-          onClick={() => select(mood.key)}
           className={cn(
-            'grid size-8 place-items-center rounded-full transition-colors',
+            'relative grid size-8 cursor-pointer place-items-center rounded-full outline-offset-3 outline-accent-600 transition-colors has-focus-visible:outline-2',
             current === mood.key ? 'bg-sand-200' : 'hover:bg-sand-100',
           )}
         >
+          <input
+            type="radio"
+            name={name}
+            value={mood.key}
+            checked={current === mood.key}
+            onChange={() => select(mood.key)}
+            aria-label={t(mood.key)}
+            className="sr-only"
+          />
           <span className="size-4 rounded-full" style={{ backgroundColor: mood.color }} />
-        </button>
+        </label>
       ))}
     </div>
   )

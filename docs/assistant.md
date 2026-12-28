@@ -20,11 +20,13 @@ Telegram  ── POST /api/assistant/telegram┘        │
    phone.
 2. Check the limits: messages from this visitor in the last ten minutes, and from the whole
    site since midnight in Kyiv.
-3. Find or create the conversation. A web conversation is keyed by a random ID the browser
-   keeps for the session; a Telegram conversation by the chat ID.
+3. Find or create the conversation and save the visitor's message. A web conversation is keyed
+   by a random ID the browser keeps for the session; a Telegram conversation by the chat ID.
+   Steps 2 and 3 run in one transaction under a Postgres advisory lock, so messages sent at the
+   same moment cannot get past a limit together.
 4. Call the model with the instructions, the last 20 messages and the tools. Text streams
    back as it is generated; the model may call up to five tools in a turn.
-5. Save the visitor's message, the reply and the token count to the conversation.
+5. Add the reply and the token count to the conversation.
 
 If the model fails or the provider rate-limits the free tier, the visitor gets a short apology
 with the studio's phone instead of an error.
@@ -159,6 +161,8 @@ because it would take the production bot's messages.
 - **Unit** (`tests/unit/slots.test.ts`, `assistant.test.ts`, `telegram-update.test.ts`): slots
   across working days, notice, overlaps, the Kyiv date and the time change; the instructions;
   each tool with fake storage; limits; the booking notice; parsing Telegram updates.
+- **Database** (`tests/integration/turns.test.ts`, `npm run test:db`): parallel messages against
+  the limits and in one conversation, on a real Postgres.
 - **End to end** (`tests/e2e/assistant.spec.ts`): the widget with the chat response mocked in
   the browser (a suggested question, reload and restart, retry after an error, Escape, an axe
   check of the open panel), plus the endpoints' refusals. CI sets placeholder keys only so the

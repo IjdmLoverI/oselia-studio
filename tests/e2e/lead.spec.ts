@@ -39,6 +39,7 @@ test('the form explains what is missing', async ({ page }) => {
   const contact = page.locator('#contact')
   await contact.getByLabel('Ім’я').fill('А')
   await contact.getByLabel('Телефон', { exact: true }).fill('123')
+  await contact.getByLabel('Коментар').fill('Квартира на Подолі')
   await page.waitForTimeout(3100)
   await contact.getByRole('button', { name: 'Надіслати заявку' }).click()
 
@@ -46,6 +47,21 @@ test('the form explains what is missing', async ({ page }) => {
   await expect(contact.getByText('Перевірте номер телефону')).toBeVisible()
   await expect(contact.getByText('Потрібна ваша згода')).toBeVisible()
   await expect(contact.getByLabel('Ім’я')).toHaveAttribute('aria-invalid', 'true')
+
+  await expect(contact.getByLabel('Ім’я')).toHaveValue('А')
+  await expect(contact.getByLabel('Телефон', { exact: true })).toHaveValue('123')
+  await expect(contact.getByLabel('Коментар')).toHaveValue('Квартира на Подолі')
+
+  await contact.getByLabel('Ім’я').fill('Анна')
+  await contact.getByText('Погоджуюся на обробку персональних даних').click()
+  await contact.getByRole('button', { name: 'Надіслати заявку' }).click()
+  await expect(contact.getByText('Вкажіть ім’я')).toBeHidden(serverAction)
+  await expect(contact.getByText('Перевірте номер телефону')).toBeVisible()
+  await expect(contact.getByRole('checkbox')).toBeChecked()
+
+  await contact.getByLabel('Телефон', { exact: true }).fill('067 123 45 67')
+  await contact.getByRole('button', { name: 'Надіслати заявку' }).click()
+  await expect(contact.getByText('Дякуємо! Заявку отримали')).toBeVisible(serverAction)
 })
 
 test('a form sent faster than a person could type is refused', async ({ page }) => {
@@ -62,4 +78,6 @@ test('a form sent faster than a person could type is refused', async ({ page }) 
     })
     await expect(contact.getByRole('alert')).toContainText('занадто швидко', { timeout: 3000 })
   }).toPass(serverAction)
+  await expect(contact.getByLabel('Ім’я')).toHaveValue('Швидкий бот')
+  await expect(contact.getByRole('checkbox')).toBeChecked()
 })

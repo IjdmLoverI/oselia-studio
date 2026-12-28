@@ -79,6 +79,9 @@ function calendarDay(year: number, month: number, day: number) {
   }
 }
 
+export const startOfStudioDay = (now: Date) =>
+  fromStudioTime(`${toStudioTime(now).slice(0, 10)}T00:00`)!
+
 export function listSlots(schedule: Schedule, { now, taken }: { now: Date; taken: Date[] }) {
   const today = wallClock(now.getTime())
   const earliest = now.getTime() + schedule.minNoticeHours * 60 * MINUTE
