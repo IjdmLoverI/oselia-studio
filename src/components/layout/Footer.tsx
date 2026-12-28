@@ -62,7 +62,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
       </Container>
 
       <Container className="flex flex-col gap-3 border-t border-white/10 py-6 text-sm text-sand-300 sm:flex-row sm:justify-between">
-        <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
+        <p>{t('footer.rights')}</p>
         <Link href="/credits" className="hover:text-sand-50">
           {t('footer.photos')}
         </Link>

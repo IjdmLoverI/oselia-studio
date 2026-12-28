@@ -141,7 +141,8 @@ pointers. Touch devices keep native scrolling.
 thread on a mid-range phone.
 
 **Reduced motion.** `MotionConfig reducedMotion="user"` plus a `prefers-reduced-motion` block
-in `globals.css` turn every effect off. Content is fully visible without JavaScript.
+in `globals.css` turn every effect off. The sketch-to-photo section becomes a still half-and-half
+comparison with all its steps open, and the calculator shows a new price at once. Content is fully visible without JavaScript.
 
 **Mood switcher.** It swaps the accent palette (terracotta, olive, graphite) by setting
 `data-mood` on `<html>`, wrapped in `document.startViewTransition` where supported. The choice

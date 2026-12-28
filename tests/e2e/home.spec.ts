@@ -80,3 +80,19 @@ test('search engines are kept away from the concept site', async ({ request }) =
   expect(sitemap.ok()).toBeTruthy()
   expect(await sitemap.text()).toContain('/projects/')
 })
+
+test('the colour mood is picked with the arrow keys', async ({ page }) => {
+  await page.goto('/en')
+  const moods = page.locator('[role="radiogroup"]').getByRole('radio')
+  await moods.first().focus()
+  await expect(async () => {
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('html')).toHaveAttribute('data-mood', /./, { timeout: 1000 })
+  }).toPass()
+  await expect(moods.first()).not.toBeChecked()
+})
+
+test('pages cannot be framed by other sites', async ({ request }) => {
+  const headers = (await request.get('/uk')).headers()
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'self'")
+})
